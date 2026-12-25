@@ -1,2 +1,5 @@
 film/build/
 __pycache__/
+blender/otter/render/
+*.blend1
+blender/missionpeak/render/
