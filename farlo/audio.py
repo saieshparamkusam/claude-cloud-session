@@ -69,6 +69,8 @@ for i,o in enumerate((.35,.2,.3,.3,.35,.35,.45,.55)):
     x,sr=sf.read(f'{H}/vo/{i+1}.wav'); x=resample_poly(x,SR,sr); x=filt(x,80,'high'); x=x/np.sqrt(np.mean(x[np.abs(x)>.02]**2))*.115; k=int((ST[i]+o)*SR); assert ST[i]+o+len(x)/SR<=ST[i+1]+.05,(i+1,len(x)/SR)
     vo[k:k+len(x)]+=x[:N-k]
 env=np.abs(vo); w=int(.12*SR); env=np.convolve(env,np.ones(w)/w,'same'); duck=1-.55*np.clip(env/.05,0,1)
+NOFX=bool(os.environ.get('NOFX'))  # NOFX=1 writes music and voice only
+if NOFX: fx[:]=0
 mix=music*1.05*duck[:,None]+fx*.8*(1-.35*np.clip(env/.05,0,1))[:,None]+vo[:,None]*1.35
 fo=int(.5*SR); mix[-fo:]*=np.linspace(1,0,fo)[:,None]
-mix=np.tanh(mix*1.25/ .95)*.95; mix*=.89/np.abs(mix).max(); sf.write(f'{H}/out/mix.wav',mix,SR); print('peak',np.abs(mix).max(),'rms',np.sqrt((mix**2).mean()))
+mix=np.tanh(mix*1.25/ .95)*.95; mix*=.89/np.abs(mix).max(); sf.write(f'{H}/out/mix'+('_nofx' if NOFX else '')+'.wav',mix,SR); print('peak',np.abs(mix).max(),'rms',np.sqrt((mix**2).mean()))

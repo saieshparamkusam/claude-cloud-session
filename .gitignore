@@ -2,3 +2,5 @@ film/build/
 __pycache__/
 __pycache__/
 farlo/out/mix.wav
+farlo/out/mix_nofx.wav
+farlo/out/farlo_instagram_*.mp4
