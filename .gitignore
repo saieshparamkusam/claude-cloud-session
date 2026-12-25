@@ -1,2 +1,4 @@
 film/build/
 __pycache__/
+__pycache__/
+farlo/out/mix.wav
