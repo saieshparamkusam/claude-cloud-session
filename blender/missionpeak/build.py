@@ -22,7 +22,7 @@ def slab(name,pts,mat,parent=None,loc=(0,0,0),ext=.1,bev=.05,r=.08):
     for i,p in enumerate(P):
         a,b=P[i-1]-p,P[(i+1)%n]-p; k=min(r,a.length*.45,b.length*.45); s,e=p+a.normalized()*k,p+b.normalized()*k
         Q+=[s*(1-t)**2+p*2*t*(1-t)+e*t*t for t in[j/12 for j in range(13)]]
-    c=bpy.data.curves.new(name,'CURVE'); c.dimensions='2D'; c.fill_mode='BOTH'; c.extrude=ext; c.bevel_depth=bev; c.bevel_resolution=4; c.offset=-bev*.8
+    c=bpy.data.curves.new(name,'CURVE'); c.dimensions='2D'; c.fill_mode='BOTH'; c.extrude=ext/SC; c.bevel_depth=bev/SC; c.bevel_resolution=4; c.offset=-bev*.8
     sp=c.splines.new('POLY'); sp.points.add(len(Q)-1); sp.use_cyclic_u=True
     for q,v in zip(sp.points,Q): q.co=(v.x,v.y,0,1)
     o=link(name,c,parent,loc,mat); o.rotation_euler=(math.pi/2,0,0); return o
@@ -46,12 +46,12 @@ def mountain(parent,loc,s):
     return e,[slab('Peak back',[(-1.55,0),(0,2.3),(1.55,0)],CD,e,(0,.3,0),.22,.12,.2),slab('Snow',[(-.52,1.5),(0,2.27),(.52,1.5),(.26,1.66),(.05,1.42),(-.2,1.7)],PUFF,e,(0,.04,0),.1,.07,.1),slab('Peak left',[(-2.2,0),(-1.35,1.2),(-.4,0)],CT,e,(0,-.2,0),.18,.1,.16),slab('Peak right',[(.35,0),(1.4,1.45),(2.4,0)],CF,e,(0,-.12,0),.18,.1,.16),slab('Snow R',[(1.12,1.03),(1.4,1.42),(1.68,1.03),(1.4,1.16)],PUFF,e,(0,-.36,0),.05,.04,.06)]
 
 # ---------- bevelled letters ----------
-FT=TTFont(f'{A}/Nunito-Black.ttf'); CM_,HM=FT.getBestCmap(),FT['hmtx']; adv=lambda ch:HM[CM_[ord(ch)]][0]
+FT=TTFont(f'{A}/{FAM}-Black.ttf'); CM_,HM=FT.getBestCmap(),FT['hmtx']; adv=lambda ch:HM[CM_[ord(ch)]][0]
 CH={}
 def glyph(ch,mat,bev=.058,ext=.1):
     k=(ch,mat.name,bev)
     if k not in CH:
-        c=bpy.data.curves.new('L '+ch,'FONT'); c.body=ch; c.font=FONT['Black']; c.size=1; c.align_x='CENTER'; c.extrude=ext; c.bevel_depth=bev; c.bevel_resolution=5; c.resolution_u=6; c.offset=-.03; c.materials.append(mat); CH[k]=c
+        c=bpy.data.curves.new('L '+ch,'FONT'); c.body=ch; c.font=FONT['Black']; c.size=1; c.align_x='CENTER'; c.extrude=ext/SC; c.bevel_depth=bev/SC; c.bevel_resolution=5; c.resolution_u=6; c.offset=-.03/SC; c.materials.append(mat); CH[k]=c
     return CH[k]
 def _w(b):
     c=bpy.data.curves.new('m','FONT'); c.body=b; c.font=FONT['Black']; o=link('m',c); bpy.context.view_layer.update(); w=o.dimensions.x; bpy.data.objects.remove(o); return w
@@ -60,18 +60,18 @@ def word(s,size,z,t0,t1,style='pop',x=0,y=-.6,mat=None,st=.045,snd=True):
     """each letter is its own bevelled object; `size` is the em size, or a max width when given as ('w',width)"""
     if t0 in(4,7,11,13,15,19,21,23): t0-=.17
     tr=.05; W=sum(adv(c)*UNIT+tr for c in s)-tr
-    if isinstance(size,tuple): size=min(size[1]*.94/W,size[2])
+    if isinstance(size,tuple): size=min(size[1]*.94/W,size[2]*SC)
     e=empty('WORD '+s,(x,y,z)); cx=-W*size/2; L=[]
     for i,ch in enumerate(s):
         w=adv(ch)*UNIT; px=cx+w*size/2; cx+=(w+tr)*size
         if ch==' ': continue
-        o=link(f'{s}·{ch}',glyph(ch,mat or PUFF),e,(px,0,-.35*size)); L.append(o); t=t0+i*st; B=math.pi/2; q=t1-.42+i*.018
+        o=link(f'{s}·{ch}',glyph(ch,mat or PUFF),e,(px,0,-REF/SC/2*size)); L.append(o); t=t0+i*st; B=math.pi/2; q=t1-.42+i*.018
         if style=='pop': key(o,'scale',S3([(t,.001),(t+.5,size)]),'BACK'); key(o,'rotation_euler',[(t,(B,.9*(-1)**i,0)),(t+.55,(B,0,0))],'BACK')
         else:
             o.scale=(size,)*3
-            if style=='drop': key(o,'location',[(t,(px,-1.5,6)),(t+.6,(px,0,-.35*size))],'BOUNCE'); key(o,'rotation_euler',[(t,(B-1.4,0,.5*(-1)**i)),(t+.6,(B,0,0))],'CUBIC')
-            if style=='flip': key(o,'rotation_euler',[(t,(B-3.3,0,0)),(t+.6,(B,0,0))],'BACK'); key(o,'location',[(t,(px,3,-6)),(t+.5,(px,0,-.35*size))],'CUBIC')
-            if style=='spin': key(o,'rotation_euler',[(t,(B,0,math.pi)),(t+.65,(B,0,0))],'BACK'); key(o,'location',[(t,(px+7,0,-.35*size)),(t+.55,(px,0,-.35*size))],'CUBIC')
+            if style=='drop': key(o,'location',[(t,(px,-1.5,6)),(t+.6,(px,0,-REF/SC/2*size))],'BOUNCE'); key(o,'rotation_euler',[(t,(B-1.4,0,.5*(-1)**i)),(t+.6,(B,0,0))],'CUBIC')
+            if style=='flip': key(o,'rotation_euler',[(t,(B-3.3,0,0)),(t+.6,(B,0,0))],'BACK'); key(o,'location',[(t,(px,3,-6)),(t+.5,(px,0,-REF/SC/2*size))],'CUBIC')
+            if style=='spin': key(o,'rotation_euler',[(t,(B,0,math.pi)),(t+.65,(B,0,0))],'BACK'); key(o,'location',[(t,(px+7,0,-REF/SC/2*size)),(t+.55,(px,0,-REF/SC/2*size))],'CUBIC')
             key(o,'scale',S3([(t0,size)]),'LINEAR')
         # squash on the beat, then exit
         if t1<30:
@@ -226,4 +226,4 @@ for nm,t in(('Find your motivation',0),('Bring your people',4),('Set a goal',7),
 json.dump(sorted(EV),open(f'{H}/cues.json','w'))
 wav=f'{H}/soundtrack.wav'
 if os.path.exists(wav): se=sc.sequence_editor_create(); se.strips.new_sound('Soundtrack',wav,1,1); r.use_sequencer=False
-bpy.ops.file.pack_all(); bpy.ops.wm.save_as_mainfile(filepath=f'{H}/missionpeak.blend',compress=True); print('SAVED')
+bpy.ops.file.pack_all(); bpy.ops.wm.save_as_mainfile(filepath=os.environ.get('MP_OUT',f'{H}/missionpeak.blend'),compress=True); print('SAVED')

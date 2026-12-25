@@ -19,4 +19,4 @@ Challenge names and figures are the examples shown on missionpeak.app. The logo 
 Then: `ffmpeg -framerate 24 -i render/f_%04d.png -i soundtrack.wav -c:v libx264 -crf 16 -pix_fmt yuv420p -c:a aac -b:a 256k missionpeak.mp4`
 
 **Rebuild:** `blender -b -P build.py` (Blender's Python needs fonttools), `python audio.py` (numpy, scipy), then build once more to embed the sound.
-Font: Nunito (SIL OFL, licence in `assets/`).
+Font: Poppins (SIL OFL, licence in `assets/`). To try another, add `NAME-Bold.ttf` and `NAME-Black.ttf` to `assets/` and build with `MP_FONT=NAME`. Nunito is kept as the size reference.

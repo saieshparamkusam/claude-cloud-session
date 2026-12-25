@@ -117,9 +117,14 @@ def rim(name,w,h,r,th,mat,parent=None,loc=(0,0,0),wave=False,depth=1.6):
     me=bpy.data.meshes.new(name); me.from_pydata(V,[],Fc); me.shade_smooth(); o=link(name,me,parent,loc,mat)
     if wave: waves(o,(loc[0],loc[2]))
     return o
-FONT={k:bpy.data.fonts.load(f'{A}/Nunito-{k}.ttf') for k in('Bold','Black')}
+FAM=os.environ.get('MP_FONT','Poppins')
+FONT={k:bpy.data.fonts.load(f'{A}/{FAM}-{k}.ttf') for k in('Bold','Black')}
+def _cap(font):
+    c=bpy.data.curves.new('m','FONT'); c.body='H'; c.font=font; o=link('m',c); bpy.context.view_layer.update(); h=o.dimensions.y; bpy.data.objects.remove(o); return h
+_ref=bpy.data.fonts.load(f'{A}/Nunito-Black.ttf'); REF=_cap(_ref); SC=REF/_cap(FONT['Black']); bpy.data.fonts.remove(_ref)   # keep cap height equal whatever the font
+print('font scale',SC,'cap',REF)
 def text(s,size,mat,parent=None,loc=(0,0,0),w='Bold',al='LEFT',ext=0):
-    c=bpy.data.curves.new('T '+s[:16],'FONT'); c.body=s; c.font=FONT[w]; c.size=size; c.align_x=al; c.align_y='CENTER'; c.extrude=ext; c.space_line=1.25
+    c=bpy.data.curves.new('T '+s[:16],'FONT'); c.body=s; c.font=FONT[w]; c.size=size*(1+(SC-1)*.75); c.align_x=al; c.align_y='CENTER'; c.extrude=ext; c.space_line=1.25
     o=link(c.name,c,parent,loc,mat); o.rotation_euler=(math.pi/2,0,0); return o
 def capsule(name,r,half,mat,parent,loc):
     bpy.ops.mesh.primitive_uv_sphere_add(segments=40,ring_count=24,radius=r); o=bpy.context.object; o.name=name; o.parent=parent; o.location=loc; o.data.shade_smooth(); o.data.materials.append(mat)
